@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 env:
   VERSION: 1.8.2-da1
   IDENTITY: FM-1_954
@@ -91,3 +92,6 @@ jobs:
             Install: open https://drophlex.github.io/DFD-ACID-ENGINE/fm1/install/ in Chrome or Edge with the FM-1 on USB and press Install
             (back up your music first; it can always take you back to the official firmware).
             DARK FUNK DURCAL DESIGN · DESARROLLADO EN POLARIS SOUND LAB · MÉRIDA, YUCATÁN, MÉXICO
+      - name: The Firmware Hub's signed build of this release ("Built from source", hub.yml)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run hub.yml -R "$GITHUB_REPOSITORY" --ref "fm1-v${{ env.VERSION }}-r${{ github.run_number }}"
