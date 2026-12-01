@@ -78,7 +78,7 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: fm1-v${{ env.VERSION }}-r${{ github.run_number }}
+          tag_name: v${{ env.VERSION }}-r${{ github.run_number }}
           name: DFD ACID ENGINE ${{ env.VERSION }} for the M-VAVE FM-1
           prerelease: false
           make_latest: true
@@ -94,4 +94,4 @@ jobs:
             DARK FUNK DURCAL DESIGN · DESARROLLADO EN POLARIS SOUND LAB · MÉRIDA, YUCATÁN, MÉXICO
       - name: The Firmware Hub's signed build of this release ("Built from source", hub.yml)
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh workflow run hub.yml -R "$GITHUB_REPOSITORY" --ref "fm1-v${{ env.VERSION }}-r${{ github.run_number }}"
+        run: gh workflow run hub.yml -R "$GITHUB_REPOSITORY" --ref "v${{ env.VERSION }}-r${{ github.run_number }}"
