@@ -10,6 +10,7 @@ Acid house · acid techno · filter house · big beat · rave · braindance · e
 <a href="https://drophlex.github.io/DFD-ACID-ENGINE/DFD_ACID_ENGINE_OFFLINE.html"><img src="https://img.shields.io/badge/OFFLINE-1%20HTML%20FILE-a799ff?style=for-the-badge&labelColor=111216" alt="Offline"></a>
 <a href="https://github.com/drophlex/DFD-ACID-ENGINE/releases"><img src="https://img.shields.io/badge/VST3%20%C2%B7%20AU%20%C2%B7%20MAC%20%C2%B7%20WINDOWS-BETA-8cbcf5?style=for-the-badge&labelColor=111216" alt="Plugin beta"></a>
 <a href="https://drophlex.github.io/DFD-ACID-ENGINE/fm1/install/"><img src="https://img.shields.io/badge/M--VAVE%20FM--1-TESTED%20ON%20HARDWARE-ff7147?style=for-the-badge&labelColor=111216" alt="FM-1: tested on hardware"></a>
+<a href="https://drophlex.github.io/DFD-ACID-ENGINE/fm1/fm1-demo.mp4"><img src="https://img.shields.io/badge/%E2%96%B6%20WATCH-THE%20FM--1%20DEMO-ffffff?style=for-the-badge&labelColor=111216" alt="Watch the FM-1 demo"></a>
 </p>
 <p align="center">
 <a href="https://drophlex.github.io/DFD-ACID-ENGINE/"><b>🌐 Website</b></a> ·
