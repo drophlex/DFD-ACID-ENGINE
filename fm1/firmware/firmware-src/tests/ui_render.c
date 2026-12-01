@@ -2268,8 +2268,36 @@ static void al_table(void)
             al_count, al_nst, al_fail, al_lost);
 }
 
+/* ---- FM1_DEMO: the hub video (tests/fm1_demo.inc) */
+#define DM_UI() do { acid_input(); andro_poll(); acid_leds(); acid_draw(); } while (0)
+#include "fm1_demo.inc"
+static void demo_script(void)
+{
+    dm_for(0.6); transport_req = 1; dm_for(3.0);
+    dm_turn(EN_K1, -14); dm_for(1.0); dm_turn(EN_K2, 10);
+    { int i; for (i = 0; i < 40; i++) { host_enc[panel.enc[EN_K1]] += panel.dir[EN_K1]; dm_for(0.1); } }
+    dm_cap("DFD ACID ENGINE - turn CUT and RES: the squelch");
+    dm_press(B_OCTUP); dm_for(3.0); dm_press(B_OCTUP); dm_for(3.0);
+    dm_cap("OCT+ GENERATE - epic 16-step riffs from the web generator");
+    dm_press(B_OCTDN); dm_for(3.0); dm_press(B_OCTDN); dm_for(2.5);
+    dm_cap("OCT- MUTATE - the same riff, changed a little");
+    dm_turn(EN_PRESET, 3); dm_for(3.5); dm_turn(EN_PRESET, 4); dm_for(3.5);
+    dm_cap("16 styles - acid, dirty electro, fidget");
+    dm_press(B_FX); dm_for(0.6); dm_turn(EN_K1, 20); dm_for(1.5); dm_turn(EN_K2, 16); dm_for(2.5); dm_turn(EN_K3, 4); dm_for(2.5);
+    dm_cap("The DIRTY page - FILTH, PUMP, ZAP");
+    dm_press(B_LFO); dm_for(0.5); dm_press(B_OCTUP); dm_for(3.0); dm_press(B_OCTUP); dm_for(3.0);
+    dm_cap("DNA LOCK - keep the notes, new rhythms");
+    dm_turn(EN_ALGO, 3); dm_for(3.5);
+    dm_cap("19 sounds - saw, square, a wall of detuned saws");
+    transport_req = 2; dm_for(1.5);
+    dm_cap("Free and open source - made in Merida");
+}
+
+/* ---- end FM1_DEMO */
 int main(int argc, char **argv)
 {
+    if (getenv("FM1_DEMO")) { fm1_demo(getenv("FM1_DEMO"), 3300u); return 0; }
+    if (getenv("FM1_DEMO")) { fm1_demo(getenv("FM1_DEMO"), 4500u); return 0; }
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
