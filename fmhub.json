@@ -2,7 +2,8 @@
   "what": "Acid and dirty electro on the FM-1, now with drums. One squelching voice plays epic 16-step riffs from the web generator over HOUSE, TECHNO, BREAKS, ELECTRO or RAVE beats (ARP). 16 styles, 19 sounds, GENERATE, MUTATE, DNA LOCK and a DIRTY page with filth, pump and zap. Turn CUT and RES: it screams.",
   "author": "Polaris Sound Lab",
   "kinds": [
-    "synth"
+    "synth",
+    "groove"
   ],
   "video": "https://drophlex.github.io/DFD-ACID-ENGINE/fm1/fm1-demo.mp4",
   "play": "https://drophlex.github.io/DFD-ACID-ENGINE/web/",
