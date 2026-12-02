@@ -2345,6 +2345,14 @@ int main(int argc, char **argv)
         acid.page = 1; acid_style(8, 1); trk[0].seq_idx = 8; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_style08");
         acid.hot_ms = fm1_ms | 1u; acid.hot_what = 10; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_hot_style"); acid.hot_ms = 0;
         acid.page = 0; lang_es = 0;
+        acid.drums = 2; acid_style(1, 1); acid.drums = 2; acid_drums_write(); song.playing = 1; trk[0].seq_idx = 4;   /* DRUMS: TECHNO */
+        acid.hot_ms = fm1_ms | 1u; acid.hot_what = 18; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "drums_hot");
+        lang_es = 1; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_drums_hot"); lang_es = 0;
+        acid.hot_ms = 0; acid.drums = 3; acid_style(3, 1); acid.drums = 3; acid_drums_write(); trk[0].seq_idx = 6;
+        acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "drums_breaks");
+        lang_es = 1; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_drums_breaks"); lang_es = 0; acid.drums = 0;
+        lang_es = 1; acid.page = 1; acid_style(15, 1); trk[0].seq_idx = 11; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_style15");
+        acid.lock = 1; acid.sig = ~0u; acid_draw(); write_ppm(out, "ACID", "es_dirty_lock"); acid.lock = 0; acid.page = 0; lang_es = 0;
         fclose(rep);
         return 0;
     }
