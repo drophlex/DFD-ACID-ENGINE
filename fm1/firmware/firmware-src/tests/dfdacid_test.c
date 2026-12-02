@@ -47,6 +47,7 @@ static int web_patterns(void)
 static int styles(void)
 {
     uint32_t i, v, ok = 1;
+    acid.drums = 0;                                               /* (the drums: drums() below) */
     for (i = 0; i < ACID_NSTY; i++) {
         acid_style(i, 1);
         const acid_sound_t *d = &ACID_SND[ACID_STY_SOUND[i]];
@@ -84,18 +85,56 @@ static int controls(void)
     atap(B_EDIT); bad += check("EDIT: Español", lang_es == 1u); atap(B_EDIT);
     return bad;
 }
+static uint32_t drum_hits(void) { uint32_t s, n = 0; for (s = 0; s < NSTEP; s++) n += trk[1].step[s].time == ST_NOTE && trk[1].step[s].hit; return n; }
+static int drums(void)
+{
+    int bad = 0;
+    uint32_t g, s, ok = 1;
+    step_t a[16];
+    acid.drums = 0; acid_style(0, 1);
+    bad += check("drums OFF: track 2 silent, no hits", trk[1].p[P_LEVEL] == 0 && !drum_hits());
+    atap(B_ARP);
+    bad += check("ARP: DRUMS HOUSE, Felucca's DRUM engine with the 77 kit on track 2", acid.drums == 1u && trk[1].eng_req == ENGI_DRUM && trk[1].p[P_E0] == 8 && trk[1].p[P_LEVEL] > 0);
+    for (s = 0; s < 16u; s += 4u) ok &= (trk[1].step[s].hit & 1u) && (trk[1].step[s].acc & 1u);
+    ok &= (trk[1].step[4].hit & 4u) && (trk[1].step[12].hit & 4u) && trk[1].p[P_SLEN] == 16 && trk[1].p[P_SDIV] == 2;
+    bad += check("  .. four on the floor, accented; the clap on 2 and 4; 16 steps of 1/16", (int)ok);
+    for (g = 2, ok = 1; g < ACID_NGRV; g++) {
+        atap(B_ARP);
+        ok &= acid.drums == g && trk[1].p[P_E0] == ACID_GRV_KIT[g] && (trk[1].step[0].hit & 1u) && drum_hits() >= 6u;
+        for (s = 16; s < NSTEP; s++) ok &= trk[1].step[s].time != ST_NOTE;
+    }
+    bad += check("  .. TECHNO BREAKS ELECTRO RAVE: each its kit, a kick on the one", (int)ok);
+    atap(B_ARP);
+    bad += check("  .. ARP again: OFF, track 2 silent", acid.drums == 0u && trk[1].p[P_LEVEL] == 0 && !drum_hits());
+    atap(B_ARP); acid_style(4, 1);
+    bad += check("a style with the drums on: its own groove (RAVE: RAVE)", acid.drums == ACID_STY_GRV[4] && trk[1].p[P_E0] == ACID_GRV_KIT[ACID_STY_GRV[4]] && drum_hits());
+    acid.drums = 0; acid_style(1, 1);
+    bad += check("a style with the drums off: they stay off", acid.drums == 0u && !drum_hits() && trk[1].p[P_LEVEL] == 0);
+    for (g = 0, ok = 1; g < ACID_NSTY; g++) {
+        acid.drums = ACID_STY_GRV[g]; acid_style(g, 1);
+        memcpy(a, trk[1].step, sizeof a); acid_drums_write();
+        ok &= !memcmp(a, trk[1].step, sizeof a) && trk[0].eng_req == ENGI_DFDACID;
+        for (s = 2; s < NTRK; s++) ok &= trk[s].p[P_LEVEL] == 0;
+    }
+    bad += check("the same style and seed: the same drums; the acid line plays on, tracks 3..4 silent", (int)ok);
+    { uint32_t diff = 0, k; acid.drums = 1; acid_style(0, 1);
+      for (k = 0; k < 6u; k++) { memcpy(a, trk[1].step, sizeof a); atap(B_OCTUP); diff += memcmp(a, trk[1].step, sizeof a) != 0; }
+      bad += check("OCT+ GENERATE: the seed's drum variations come with the new pattern", diff >= 2u && acid.drums == 1u); }
+    return bad;
+}
 static int recovery(void)
 {
     int bad = 0;
     uint32_t i, ok = 1;
     for (i = 0; i < 200u && ok; i++) {
         const uint8_t sty = (uint8_t)(i % ACID_NSTY), snd = (uint8_t)((i * 7u) % ACID_NSND), scl = (uint8_t)(i % 3u), key = (uint8_t)((i * 5u) % 12u), seed = (uint8_t)((i * 11u) % ACID_NSEED), lock = (uint8_t)(i % 3u);
-        acid_style(sty, 1); acid_sound(snd); acid.scl = scl; acid.key = key; acid.seed = seed; acid.lock = lock; acid.mine = (uint8_t)(i & 1u); acid_keep();
+        const uint8_t drums = (uint8_t)(i % ACID_NGRV);
+        acid_style(sty, 1); acid_sound(snd); acid.scl = scl; acid.key = key; acid.seed = seed; acid.lock = lock; acid.mine = (uint8_t)(i & 1u); acid.drums = drums; acid_keep();
         memset(&acid, 0, sizeof acid);
-        ok &= acid_recover() && acid.sty == sty && acid.snd == snd && acid.scl == scl && acid.key == key && acid.seed == seed && acid.lock == lock && acid.mine == (i & 1u);
+        ok &= acid_recover() && acid.sty == sty && acid.snd == snd && acid.scl == scl && acid.key == key && acid.seed == seed && acid.lock == lock && acid.mine == (i & 1u) && acid.drums == drums;
         if (!ok) printf("  case %u\n", i);
     }
-    bad += check("power-on: 200 settings (style, sound, scale, key, seed, lock, mine) come back from track 4", (int)ok);
+    bad += check("power-on: 200 settings (style, sound, scale, key, seed, lock, mine, drums) come back from track 4", (int)ok);
     for (i = 0; i < NTRK; i++) set_engine_of(&trk[i], 0);
     memset(&acid, 0, sizeof acid); ok = !acid_recover();
     bad += check("  .. other music (not DFD ACID's): not recovered, the first style loads instead", (int)ok);
@@ -121,6 +160,7 @@ int main(void)
     bad += web_patterns();
     bad += styles();
     bad += controls();
+    bad += drums();
     bad += recovery();
     bad += screens();
     printf("%s\n", bad ? "DFD ACID TEST FAILED" : "dfd acid test passed");
