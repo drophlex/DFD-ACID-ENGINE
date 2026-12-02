@@ -12,6 +12,7 @@
  *   ALGORITHM     SOUND                   DIRTY page: FILTH PUMP ZAP WIDTH    SCL   the scale       ENV  the key
  *   SELECT        TEMPO           OCT+    GENERATE (the next seed)            LFO   DNA LOCK: OFF / NOTES / RHYTHM
  *   PLAY          play / stop     OCT-    MUTATE                              HOME  about (and back)   EDIT  English / Español
+ *   ARP           DRUMS: OFF / HOUSE / TECHNO / BREAKS / ELECTRO / RAVE (track 2, Felucca's DRUM engine, a kit per groove)
  *   The keys play the voice over the pattern. PUMP is Felucca's LFO through the matrix on AMP (SAW, 1/4, FREE, UNI): a sidechain duck.
  * What it remembers: the patterns and the sound are Felucca's (its autosave); the style, sound, scale, key, seed and lock are kept
  * in the silent track 4's parameters (acid_keep / acid_recover), so a power-on comes back as it was.
@@ -23,9 +24,9 @@ static const char *const ACID_LOCK[3] = {"OFF", "NOTES", "RHYTHM"};
 static const char *const ACID_KEY[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 
 static struct {
-    uint8_t sty, snd, scl, key, seed, lock, page, info, booted, mine;
+    uint8_t sty, snd, scl, key, seed, lock, page, info, booted, mine, drums;
     uint32_t hot_ms, hot_what, sig, rnd;
-} acid = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ~0u, 0x1234567u};
+} acid = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ~0u, 0x1234567u};
 
 static uint32_t acid_rand(void) { acid.rnd = acid.rnd * 1664525u + 1013904223u; return acid.rnd >> 8; }
 
@@ -115,6 +116,82 @@ static void acid_sound(uint32_t i)
     acid_pump(d->pump / 2u);
     load_end(t);
 }
+/* ------------------------------------------------------------------ the drums (FM-1 only) --- */
+/* ARP: a drum part on track 2 under the acid line, Felucca's DRUM engine (8 lanes: KICK SNARE CLAP HAT-CL HAT-OP TOM RIM
+ * BELL), a kit per groove. Each style brings its groove; the seed (GENERATE) brings its variations: the same style and
+ * seed always play the same drums. */
+#define ACID_NGRV 6u
+static const char *const ACID_GRV[ACID_NGRV] = {"OFF", "HOUSE", "TECHNO", "BREAKS", "ELECTRO", "RAVE"};
+static const uint8_t ACID_GRV_KIT[ACID_NGRV] = {0, 8, 9, 10, 4, 5};            /* -, 77, DEEP, TIGHT, 80, 10 (eng_drum.c DK_*) */
+/* ACID HOUSE, ACID TECHNO, FILTER HOUSE, BIG BEAT, RAVE, BRAINDANCE, ELECTRO, HYPNOTIC, then the DIRTY LAB's six */
+static const uint8_t ACID_STY_GRV[ACID_NSTY] = {1, 2, 1, 3, 5, 3, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1};
+enum { DK = 1, DS = 2, DC = 4, DH = 8, DO = 16, DT = 32, DR = 64, DB = 128 };
+static const uint8_t ACID_GRV_BASE[ACID_NGRV][16] = {
+    {0},
+    {DK, 0, DO, 0, DK | DC, 0, DO, 0, DK, 0, DO, 0, DK | DC, 0, DO, 0},                                    /* HOUSE */
+    {DK | DH, DH, DO, DH, DK | DH, DH, DO, DR, DK | DH, DH, DO, DH, DK | DH | DC, DH, DO, DH},              /* TECHNO */
+    {DK | DH, 0, DH, 0, DS | DH, 0, DH, DK, DH, 0, DK | DH, 0, DS | DH, 0, DH, 0},                          /* BREAKS */
+    {DK | DH, 0, DH, DK, DS | DC | DH, 0, DH, 0, DH, 0, DK | DH, 0, DS | DC | DH, 0, DH, DT},              /* ELECTRO */
+    {DK | DH, DH, DO, DH, DK | DS | DH, DH, DO, DH, DK | DH, DH, DO, DH, DK | DS | DH, DH, DO, DS},         /* RAVE */
+};
+static uint8_t acid_drum_step(uint32_t g, uint32_t s, uint32_t *r)               /* the groove's step, the seed's variation */
+{
+    uint8_t h = ACID_GRV_BASE[g][s];
+    uint32_t v;
+    *r = *r * 1664525u + 1013904223u;
+    v = *r >> 24;
+    switch (g) {
+    case 1: if ((s & 1u) && v < 90u) h |= DH; if ((s == 3u || s == 11u) && v > 200u) h |= DR; if (s == 15u && v > 225u) h |= DK; break;
+    case 2: if ((s == 3u || s == 13u) && v > 180u) h |= DR; if (s == 14u && v > 200u) h |= DK; break;
+    case 3: if ((s == 9u || s == 15u) && v > 150u) h |= DS; if (s == 6u && v > 170u) h |= DK; if (s == 11u && v > 210u) h |= DK; break;
+    case 4: if (s >= 13u && v > 150u) h |= DT; if (s == 6u && v > 180u) h |= DK; if ((s & 1u) && v < 60u) h |= DH; break;
+    case 5: if (s >= 12u && v > 170u) h |= DS; if (s == 10u && v > 200u) h |= DC; break;
+    default: break;
+    }
+    return h;
+}
+static void acid_drums_write(void)                                /* track 2 from the groove, the style and the seed */
+{
+    track_t *t = &trk[1];
+    const uint32_t g = acid.drums % ACID_NGRV;
+    uint32_t s, r = (acid.sty * 31u + acid.seed + 1u) * 2654435761u + g * 40503u;
+    if (!g) {
+        t->p[P_LEVEL] = 0;
+        for (s = 0; s < NSTEP; s++) step_clear(&t->step[s]);
+        return;
+    }
+    if (t->eng_req != ENGI_DRUM) set_engine_of(t, ENGI_DRUM);
+    if (t->p[P_E0] != ACID_GRV_KIT[g] || t->p[P_LEVEL] == 0) {
+        apply_preset_to(t, 0);
+        t->p[P_E0] = ACID_GRV_KIT[g];
+        t->p[P_LEVEL] = 98;
+        t->p[P_DLY] = 0;
+        t->p[P_REV] = 4;
+    }
+    t->p[P_SLEN] = 16;
+    t->p[P_SDIV] = 2;                                             /* 1/16, as the acid line */
+    for (s = 0; s < NSTEP; s++) {
+        step_t *st = &t->step[s];
+        uint8_t h;
+        step_clear(st);
+        if (s >= 16u) continue;
+        h = acid_drum_step(g, s, &r);
+        if (!h) continue;
+        st->time = ST_NOTE;
+        st->n = 0;
+        st->vel = 100;
+        st->hit = h;
+        st->acc = (uint8_t)(((s & 3u) == 0u ? h & DK : 0u) | ((s == 4u || s == 12u) ? h & (DS | DC) : 0u));
+    }
+}
+static void acid_drums_next(void)                                 /* ARP */
+{
+    acid.drums = (uint8_t)((acid.drums + 1u) % ACID_NGRV);
+    load_begin(&trk[1], UNDO_SOUND | UNDO_PAT);
+    acid_drums_write();
+    load_end(&trk[1]);
+}
+
 static void acid_keep(void)                                       /* the settings, in the silent track 4 */
 {
     track_t *t = &trk[3];
@@ -122,6 +199,7 @@ static void acid_keep(void)                                       /* the setting
     t->p[P_LEVEL] = 0;
     t->p[P_E1] = acid.sty; t->p[P_E2] = acid.snd; t->p[P_E3] = acid.scl; t->p[P_E4] = acid.key;
     t->p[P_E5] = acid.seed; t->p[P_E6] = (int16_t)(acid.lock | (acid.mine ? 4u : 0u)); t->p[P_E7] = ACID_MARK;
+    t->p[P_E0] = (int16_t)(100 + acid.drums);                     /* (100 + the groove: a save from before the drums has none) */
 }
 static int acid_recover(void)
 {
@@ -130,12 +208,13 @@ static int acid_recover(void)
     acid.sty = (uint8_t)(t->p[P_E1] % (int16_t)ACID_NSTY); acid.snd = (uint8_t)(t->p[P_E2] % (int16_t)ACID_NSND);
     acid.scl = (uint8_t)(t->p[P_E3] % 3); acid.key = (uint8_t)(t->p[P_E4] % 12); acid.seed = (uint8_t)(t->p[P_E5] % (int16_t)ACID_NSEED);
     acid.lock = (uint8_t)((t->p[P_E6] & 3) % 3); acid.mine = (uint8_t)((t->p[P_E6] >> 2) & 1);
+    acid.drums = (uint8_t)(t->p[P_E0] >= 100 && t->p[P_E0] < 100 + (int16_t)ACID_NGRV ? t->p[P_E0] - 100 : 0);
     return 1;
 }
-static void acid_quiet_others(void)                               /* tracks 2..4 silent: one voice, as on the web */
+static void acid_quiet_others(void)                               /* tracks 3..4 silent (track 2: the drums) */
 {
     uint32_t v, s;
-    for (v = 1; v < NTRK; v++) { trk[v].p[P_LEVEL] = 0; for (s = 0; s < NSTEP; s++) step_clear(&trk[v].step[s]); }
+    for (v = 2; v < NTRK; v++) { trk[v].p[P_LEVEL] = 0; for (s = 0; s < NSTEP; s++) step_clear(&trk[v].step[s]); }
 }
 static void acid_style(uint32_t i, int sound)                     /* a style: its sound (if asked), its tempo, a pattern */
 {
@@ -145,6 +224,8 @@ static void acid_style(uint32_t i, int sound)                     /* a style: it
     if (sound) { acid_sound(ACID_STY_SOUND[acid.sty]); song.g[G_BPM] = ACID_STY_BPM[acid.sty]; }
     acid_quiet_others();
     acid_write(0);
+    if (acid.drums) acid.drums = ACID_STY_GRV[acid.sty];          /* the style brings its groove */
+    acid_drums_write();
     acid.mine = 0;
     acid_keep();
     for (v = 0; v < NTRK; v++) load_end(&trk[v]);
@@ -168,7 +249,7 @@ static void andro_poll(void)
     if (!acid.booted) {
         acid.booted = 1;
         acid.rnd ^= fm1_ms * 2654435761u;
-        if (!acid_recover()) acid_style(0, 1);
+        if (!acid_recover()) { acid.drums = ACID_STY_GRV[0]; acid_style(0, 1); }
     }
     an_live_fx = 0;
 }
@@ -216,6 +297,7 @@ static void acid_input(void)
         case B_OCTUP:                                             /* GENERATE: the next seed of the style */
             acid.seed = (uint8_t)((acid.seed + 1u + acid_rand() % 5u) % ACID_NSEED);
             load_begin(&trk[0], UNDO_PAT); acid_write(acid.lock != 0u); load_end(&trk[0]);
+            if (acid.drums) { load_begin(&trk[1], UNDO_PAT); acid_drums_write(); load_end(&trk[1]); }   /* the seed's drums too */
             acid.mine = 0; acid_keep(); acid_hot(13); break;
         case B_OCTDN: load_begin(&trk[0], UNDO_PAT); acid_mutate(); load_end(&trk[0]); acid.mine = 1; acid_keep(); acid_hot(14); break;
         case B_FX: acid.page ^= 1u; break;
@@ -233,6 +315,7 @@ static void acid_input(void)
             ui_idle = (uint8_t)(lang_es ? ui_idle | 0x80u : ui_idle & 0x7Fu);
             settings_later();
             break;
+        case B_ARP: acid_drums_next(); acid_keep(); acid_hot(18); break;
         case B_HOME: acid.info ^= 1u; break;
         default: break;
         }
@@ -331,6 +414,7 @@ static void acid_status(int32_t y)                                /* what was ju
         case 14: label = "MUTATE"; str_cpy(b, "MY PATTERN", sizeof b); break;
         case 15: label = "SCALE"; str_cpy(b, ACID_SCL_NAME[acid.scl % 3u], sizeof b); break;
         case 16: label = "KEY"; str_cpy(b, ACID_KEY[acid.key % 12u], sizeof b); break;
+        case 18: label = "DRUMS"; str_cpy(b, ACID_GRV[acid.drums % ACID_NGRV], sizeof b); break;
         default: label = "DNA LOCK"; str_cpy(b, ACID_LOCK[acid.lock % 3u], sizeof b); break;
         }
         cv_text_on(6, y, &AF_S, label, acid.page ? AC_ORANGE : AC_LIME, AC_INK);
@@ -341,8 +425,8 @@ static void acid_status(int32_t y)                                /* what was ju
 }
 static void acid_info_screen(void)                                /* HOME: the controls, the credit */
 {
-    static const char *const LINES[9] = {"PRESETS  STYLE", "ALGORITHM  SOUND", "SELECT  TEMPO", "OCT+ GENERATE  OCT- MUTATE",
-                                         "FX  SOUND / DIRTY PAGE", "SCL SCALE  ENV KEY", "LFO  DNA LOCK", "EDIT  LANGUAGE", "HOME  BACK"};
+    static const char *const LINES[10] = {"PRESETS  STYLE", "ALGORITHM  SOUND", "SELECT  TEMPO", "OCT+ GENERATE  OCT- MUTATE",
+                                          "FX  SOUND / DIRTY PAGE", "SCL SCALE  ENV KEY", "LFO  DNA LOCK", "ARP  DRUMS", "EDIT  LANGUAGE", "HOME  BACK"};
     int32_t i;
     cv_begin(240, 120, AC_INK);
     acid_mark(8, 6, AC_INK);
@@ -350,12 +434,12 @@ static void acid_info_screen(void)                                /* HOME: the c
     for (i = 0; i < 6; i++) cv_text_on(8, 32 + i * 14, &AF_S, LINES[i], AC_COPY, AC_INK);
     cv_blit(0, 0);
     cv_begin(240, 120, AC_INK);
-    for (i = 6; i < 9; i++) cv_text_on(8, 2 + (i - 6) * 14, &AF_S, LINES[i], AC_COPY, AC_INK);
-    cv_rect(8, 46, 224, 1, AC_LINE);
-    cv_text_on(8, 52, &AF_S, "DARK FUNK DURCAL DESIGN", AC_LIME, AC_INK);
-    cv_text_on(8, 66, &AF_S, "DESARROLLADO EN POLARIS SOUND LAB", AC_COPY, AC_INK);
-    cv_text_on(8, 80, &AF_S, "MERIDA, YUCATAN, MEXICO", AC_COPY, AC_INK);
-    cv_text_on(8, 98, &AF_S, "drophlex.github.io/DFD-ACID-ENGINE", AC_MUTED, AC_INK);
+    for (i = 6; i < 10; i++) cv_text_on(8, 2 + (i - 6) * 14, &AF_S, LINES[i], AC_COPY, AC_INK);
+    cv_rect(8, 59, 224, 1, AC_LINE);
+    cv_text_on(8, 64, &AF_S, "DARK FUNK DURCAL DESIGN", AC_LIME, AC_INK);
+    cv_text_on(8, 77, &AF_S, "DESARROLLADO EN POLARIS SOUND LAB", AC_COPY, AC_INK);
+    cv_text_on(8, 90, &AF_S, "MERIDA, YUCATAN, MEXICO", AC_COPY, AC_INK);
+    cv_text_on(8, 105, &AF_S, "drophlex.github.io/DFD-ACID-ENGINE", AC_MUTED, AC_INK);
     cv_blit(0, 120);
 }
 static void acid_draw(void)
@@ -364,7 +448,7 @@ static void acid_draw(void)
     const int hot = acid.hot_ms && fm1_ms - (acid.hot_ms & ~1u) < 1500u;
     uint32_t sig = (uint32_t)(cur + 1) * 3u + acid.sty * 7u + acid.snd * 11u + acid.scl * 13u + acid.key * 17u + acid.seed * 19u + acid.lock * 23u +
                    acid.page * 29u + acid.info * 31u + (uint32_t)song.g[G_BPM] * 37u + lang_es * 41u + (uint32_t)hot * 43u + acid.hot_what * 47u +
-                   (uint32_t)song.playing * 53u + acid.mine * 59u, s;
+                   (uint32_t)song.playing * 53u + acid.mine * 59u + acid.drums * 61u, s;
     for (s = 0; s < 16u; s++) sig = sig * 31u + trk[0].step[s].note[0] + trk[0].step[s].time * 7u + trk[0].step[s].flags * 13u;
     for (s = 0; s < 8u; s++) sig = sig * 31u + (uint32_t)trk[0].p[P_E0 + s];
     sig = sig * 31u + (uint32_t)trk[0].p[P_M4AMT] + (uint32_t)trk[0].p[P_DETUNE] * 3u;
@@ -389,6 +473,7 @@ static void acid_draw(void)
     acid_roll(14, 84, cur);
     cv_text_on(8, 1, &AF_S, ACID_KEY[acid.key % 12u], AC_COPY, AC_INK);
     cv_text_on(8 + text_w(&AF_S, ACID_KEY[acid.key % 12u]) + 5, 1, &AF_S, ACID_SCL_NAME[acid.scl % 3u], AC_MUTED, AC_INK);
+    if (acid.drums) { const char *dr = ACID_GRV[acid.drums % ACID_NGRV]; cv_text_on(120 - text_w(&AF_S, dr) / 2, 1, &AF_S, dr, AC_BLUE, AC_INK); }
     if (acid.lock) { const char *lk = acid.lock == 1u ? "LOCK NOTES" : "LOCK RHYTHM"; cv_text_on(232 - text_w(&AF_S, lk), 1, &AF_S, lk, AC_VIOLET, AC_INK); }
     cv_blit(0, 42);
     /* band 3 (y 142..239): the page (SOUND lime, DIRTY orange with its hazard stripe), the sound's name */
@@ -415,6 +500,7 @@ static void acid_leds(void)                                       /* PLAY green 
     led_put(nl, panel.btn[B_FX], acid.page);
     led_put(nl, panel.btn[B_LFO], acid.lock != 0u);
     led_put(nl, panel.btn[B_HOME], acid.info);
+    led_put(nl, panel.btn[B_ARP], acid.drums != 0u);
     for (k = 0; k < NB; k++) led_put(nd, panel.btn[k], 1);
     if (song.playing) { led_clear(nd, panel.btn[B_PLAY]); nl[LED_PLAY_GREEN >> 3] |= (uint8_t)(1u << (LED_PLAY_GREEN & 7u)); }
     for (c = 0; c < FM1_NCOL; c++) { fm1_led_dim[c] = nd[c]; fm1_led_breath[c] = 0; fm1_led_mid[c] = 0; fm1_led[c] = nl[c]; }
