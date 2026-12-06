@@ -38,6 +38,7 @@ DfdProcessor::DfdProcessor()
 
 void DfdProcessor::prepareToPlay(double sampleRate, int) {
   sr = sampleRate;
+  setLatencySamples(Engine::lookahead((float)sr));   // the output limiter's 1.5 ms look-ahead (the engine runs at the host rate)
   eng->init((float)sr);
   for (int a = 0; a < 2; a++) { eng->pat[a].len = current[a].len; std::memcpy(eng->pat[a].s, current[a].s.data(), sizeof(Step) * (size_t)current[a].len); }
   for (int i = 0; i < P_COUNT; i++) { applied[(size_t)i] = hp[(size_t)i]->convertFrom0to1(hp[(size_t)i]->getValue()); eng->setParam(i, applied[(size_t)i]); }
