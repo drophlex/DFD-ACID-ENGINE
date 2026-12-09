@@ -25,6 +25,10 @@ Everything comes **in English**, with a button to switch to **Spanish**: the web
 
 ---
 
+> **★ Like it? Rate it on [The Firmware Hub](https://thefirmwarehub.com/firmware/dfdacidengine/)** – one click, and it helps other FM-1 players find it. Its native Vibe is in the **VIBE Box Challenge**: [vote 19–26 December](https://thefirmwarehub.com/lab/#contest).
+>
+> **★ ¿Te gusta? Califícalo en [The Firmware Hub](https://thefirmwarehub.com/firmware/dfdacidengine/)** – un clic, y ayuda a que otros lo encuentren. Su versión Vibe participa en el **VIBE Box Challenge**: [vota del 19 al 26 de diciembre](https://thefirmwarehub.com/lab/#contest).
+
 ## ✨ What's inside
 
 | | |
