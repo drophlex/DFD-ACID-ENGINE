@@ -17,7 +17,7 @@ Acid house · acid techno · filter house · big beat · rave · braindance · e
 <b>📗 Manuals:</b> web <a href="manual/DFD-ACID-ENGINE-Web-Manual-EN.pdf">EN</a> / <a href="manual/DFD-ACID-ENGINE-Web-Manual-ES.pdf">ES</a> · plug-in <a href="manual/DFD-ACID-ENGINE-Plugin-Manual-EN.pdf">EN</a> / <a href="manual/DFD-ACID-ENGINE-Plugin-Manual-ES.pdf">ES</a> · FM-1 <a href="manual/DFD-ACID-ENGINE-FM1-Manual-EN.pdf">EN</a> / <a href="manual/DFD-ACID-ENGINE-FM1-Manual-ES.pdf">ES</a> ·
 <a href="CHANGELOG.md"><b>📝 Changelog</b></a> ·
 <a href="docs/STATUS.md"><b>📋 Status</b></a> ·
-<a href="https://www.paypal.com/donate/?business=drophlex%40gmail.com&currency_code=MXN"><b>♥ Donate</b></a> ·
+<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20DFD%20ACID%20ENGINE&currency_code=MXN&no_shipping=1"><b>♥ Donate</b></a> ·
 <a href="#español"><b>Español</b></a>
 </p>
 
@@ -128,7 +128,7 @@ python3 -m http.server 8811 && python3 tests/e2e/smoke.py http://localhost:8811/
 
 ## ♥ Support
 
-Free forever. If it makes your track better: **[donate with PayPal](https://www.paypal.com/donate/?business=drophlex%40gmail.com&currency_code=MXN)**.
+Free forever. If it makes your track better: **[donate with PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20DFD%20ACID%20ENGINE&currency_code=MXN&no_shipping=1)**.
 Instagram **[@polaris.sound.lab](https://www.instagram.com/polaris.sound.lab/)** · YouTube **[@PolarisSoundLab](https://www.youtube.com/@PolarisSoundLab)**
 
 ---
@@ -168,7 +168,7 @@ Todo viene **en inglés** con un botón para pasarlo a **español**: la web (**E
 
 **DIRTY LAB:** electro house sucio en un botón: muros de sierras distorsionadas, riffs en octavas, zaps, el bombeo; 6 familias de riffs, 9 sonidos sucios y 6 macros.
 
-**Apoya:** gratis para siempre. **[Dona con PayPal](https://www.paypal.com/donate/?business=drophlex%40gmail.com&currency_code=MXN)** · Instagram **[@polaris.sound.lab](https://www.instagram.com/polaris.sound.lab/)** · YouTube **[@PolarisSoundLab](https://www.youtube.com/@PolarisSoundLab)**
+**Apoya:** gratis para siempre. **[Dona con PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20DFD%20ACID%20ENGINE&currency_code=MXN&no_shipping=1)** · Instagram **[@polaris.sound.lab](https://www.instagram.com/polaris.sound.lab/)** · YouTube **[@PolarisSoundLab](https://www.youtube.com/@PolarisSoundLab)**
 
 ---
 

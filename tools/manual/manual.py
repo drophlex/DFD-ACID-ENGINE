@@ -10,7 +10,7 @@ def T(en, es): return es if L == 'es' else en
 WEB = 'https://drophlex.github.io/DFD-ACID-ENGINE/'
 APP = WEB + 'web/'
 REPO = 'https://github.com/drophlex/DFD-ACID-ENGINE'
-DON = 'https://www.paypal.com/donate/?business=drophlex%40gmail.com&amp;currency_code=MXN'
+DON = 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=drophlex%40gmail.com&amp;item_name=Support%20DFD%20ACID%20ENGINE&amp;currency_code=MXN&amp;no_shipping=1'
 IG, YT = 'https://www.instagram.com/polaris.sound.lab/', 'https://www.youtube.com/@PolarisSoundLab'
 CREDIT = 'DARK FUNK DURCAL DESIGN · DESARROLLADO EN POLARIS SOUND LAB · MÉRIDA, YUCATÁN, MÉXICO'
 

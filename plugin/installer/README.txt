@@ -14,4 +14,4 @@ Windows:  doble clic en Install.bat → Sí. Windows 10/11 con Microsoft Edge We
 DAW:      instrumentos → Polaris Sound Lab → DFD ACID ENGINE. Sigue el tempo y el compás del DAW cuando el DAW toca.
           La entrada MIDI toca la voz. La salida MIDI manda la secuencia (notas, slide CC 102, acento CC 103): mándala a una TB-3 o a cualquier sinte.
 
-Free and open source (GPL-3.0) · Gratis y de código abierto · ♥ https://www.paypal.com/donate/?business=drophlex%40gmail.com&currency_code=MXN
+Free and open source (GPL-3.0) · Gratis y de código abierto · ♥ https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20DFD%20ACID%20ENGINE&currency_code=MXN&no_shipping=1
